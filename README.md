@@ -24,7 +24,7 @@ process runs, and goes back when it exits.
 
 <img src="https://raw.githubusercontent.com/vxnsin/warden/main/assets/tui.svg" alt="The warden dashboard" width="900">
 
-Four tabs — services, ports, firewall rules, nodes — and it is not read-only:
+It has four tabs (services, ports, firewall rules, nodes) and it is not read-only:
 `a` registers a service or writes a firewall rule, `d` releases, stops, closes
 or forgets whatever the cursor is on, and it asks first every time. With
 `--all` it does the same over a whole fleet, on the node you choose.
@@ -45,15 +45,15 @@ pip and a checkout.
 
 | | |
 | --- | --- |
-| **Hands out ports** | A name asks, a port comes back, and it stays that port. [One machine](https://github.com/vxnsin/warden/wiki/One-machine) |
-| **Shows what is listening** | `warden ports` reads the machine, not the registry — no server needed. [Ports and processes](https://github.com/vxnsin/warden/wiki/Ports-and-processes) |
-| **Remembers** | `warden history 8000` answers what had this port last week. |
-| **Says it as it happens** | A live event stream, and webhooks for Discord, Slack, Teams or your own endpoint. [Events and webhooks](https://github.com/vxnsin/warden/wiki/Events-and-webhooks) |
-| **Writes your proxy config** | `warden export caddy` turns the registry into a Caddyfile. [Reverse proxy](https://github.com/vxnsin/warden/wiki/Reverse-proxy) |
-| **Reads a project file** | `warden.project.toml` says which ports a project needs; `warden apply` makes it true. [Projects](https://github.com/vxnsin/warden/wiki/Projects) |
-| **Decides what may cross** | A firewall over nftables, iptables, pf or Windows, where every change undoes itself unless you confirm it. [Firewall](https://github.com/vxnsin/warden/wiki/Firewall) |
-| **Spans machines** | One hub, many wardens, one view. [Cluster](https://github.com/vxnsin/warden/wiki/Cluster) |
-| **Answers for itself** | `warden doctor` replaces four commands and a guess. [Troubleshooting](https://github.com/vxnsin/warden/wiki/Troubleshooting) |
+| Hands out ports | A name asks, a port comes back, and it stays that port. [One machine](https://github.com/vxnsin/warden/wiki/One-machine) |
+| Shows what is listening | `warden ports` reads the machine, not the registry, so no server is needed. [Ports and processes](https://github.com/vxnsin/warden/wiki/Ports-and-processes) |
+| Remembers | `warden history 8000` answers what had this port last week. |
+| Says it as it happens | A live event stream, and webhooks for Discord, Slack, Teams or your own endpoint. [Events and webhooks](https://github.com/vxnsin/warden/wiki/Events-and-webhooks) |
+| Writes your proxy config | `warden export caddy` turns the registry into a Caddyfile. [Reverse proxy](https://github.com/vxnsin/warden/wiki/Reverse-proxy) |
+| Reads a project file | `warden.project.toml` says which ports a project needs; `warden apply` makes it true. [Projects](https://github.com/vxnsin/warden/wiki/Projects) |
+| Decides what may cross | A firewall over nftables, iptables, pf or Windows, where every change undoes itself unless you confirm it. [Firewall](https://github.com/vxnsin/warden/wiki/Firewall) |
+| Spans machines | One hub, many wardens, one view. [Cluster](https://github.com/vxnsin/warden/wiki/Cluster) |
+| Answers for itself | `warden doctor` replaces four commands and a guess. [Troubleshooting](https://github.com/vxnsin/warden/wiki/Troubleshooting) |
 
 ## A tour
 
@@ -70,7 +70,7 @@ shop-api  backend  shop     127.0.0.1:8000  14204
 
 Ask again tomorrow and it is still 8000. `--preferred-port` wishes for one,
 `--require-port` insists and fails if it cannot have it, and
-`warden register stack --count 4` takes four at once — all of them or none.
+`warden register stack --count 4` takes four at once: all of them or none.
 
 ### See what is actually listening
 
@@ -110,7 +110,7 @@ shop-web  frontend  127.0.0.1:8905  taken
 wrote .env
 ```
 
-Run it again and nothing moves — it renews rather than reshuffling a running
+Run it again and nothing moves, it renews rather than reshuffling a running
 project. A service that cannot get the port it insists on fails the whole run
 before anything is written.
 [Projects](https://github.com/vxnsin/warden/wiki/Projects) has the whole file
@@ -135,16 +135,16 @@ $ warden events
 `warden events --known` lists everything it can tell you about: fifteen things
 in four scopes, from a port changing hands to a node going quiet to a firewall
 rolling itself back. `GET /v1/events` is the same stream as server-sent events.
-A webhook sends them somewhere else — `discord`, `slack` and `teams` post something the chat window
+A webhook sends them somewhere else: `discord`, `slack` and `teams` post something the chat window
 renders, and `json` posts the event as it is, signed with an HMAC over exactly
 the bytes sent so the far end can tell it really came from you.
 
 Nothing ever waits on a webhook: delivery happens after the change is
 committed, off the request path, and `warden doctor` says when the last one did
-not arrive — because from the inside, a webhook failing all day looks exactly
+not arrive, because from the inside, a webhook failing all day looks exactly
 like a quiet day.
 
-**It also says when something is wrong**, rather than waiting to be asked. The
+It also says when something is wrong, rather than waiting to be asked. The
 same checks `warden doctor` runs happen on a timer inside `warden serve`, and a
 finding that changes state is an event like any other:
 
@@ -153,14 +153,14 @@ health.worsened   firewall  3 rules changed since the last apply
 health.recovered  firewall  nothing since the last apply
 ```
 
-On change only — a channel told every ten minutes that three rules are still
+On change only: a channel told every ten minutes that three rules are still
 unapplied is a channel people mute within the week. The first look after a
 start is quiet, because what a machine was already like is not news.
 `health_watch = false` turns it off.
 
 Each of the fifteen carries a colour, an icon and a line of words, and `warden
 settings embed` changes them one event at a time against a preview of the
-message it would send — the rest keep what they came with:
+message it would send, the rest keep what they came with:
 
 ```toml
 webhook_colours = { "node.stale" = "#e5544b" }
@@ -194,7 +194,7 @@ shop-api.example.com {
 service at the machine it actually runs on. It prints and stops: nothing is
 written in place, and no proxy is reloaded.
 
-**And where there is no proxy at all**, which is most machines somebody is
+And where there is no proxy at all, which is most machines somebody is
 developing on, `hosts` writes the names a resolver will answer for:
 
 ```sh
@@ -212,7 +212,7 @@ rest.
 ### Decide what may cross
 
 warden also holds the machine's firewall, in whatever the machine actually
-uses — nftables, iptables, pf on macOS and the BSDs, Windows Defender Firewall:
+uses: nftables, iptables, pf on macOS and the BSDs, Windows Defender Firewall:
 
 ```sh
 $ warden firewall allow ssh --from 10.0.0.0/8 --limit 6/minute
@@ -221,19 +221,19 @@ $ warden firewall apply
 rolling back in 60s unless you run `warden firewall confirm`
 ```
 
-**Every change undoes itself unless you confirm it.** A snapshot is taken
+Every change undoes itself unless you confirm it. A snapshot is taken
 first, the rollback is armed second, and the change applied third. The
-watchdog runs detached, so it outlives the ssh session that armed it — a rule
+watchdog runs detached, so it outlives the ssh session that armed it, so a rule
 that locks you out is a minute of waiting rather than a drive to the machine.
 
-A rule can carry a rate — `--limit 6/minute` — which nftables, iptables and pf
+A rule can carry a rate (`--limit 6/minute`), which nftables, iptables and pf
 all render, and which Windows refuses by name rather than quietly applying
 without it.
 
-A rule can also carry a clock — `--for 2h` — and closes itself when the time is
+A rule can also carry a clock (`--for 2h`) and closes itself when the time is
 up, the same way one bound to a service closes when its lease lapses.
 
-**Order is part of the ruleset.** Every firewall warden writes for stops at the
+Order is part of the ruleset. Every firewall warden writes for stops at the
 first rule that matches, so a `deny` written after a wider `allow` never runs.
 Rules are applied in the order they were written; `--before` and `--after` put
 a new one somewhere else, and `warden doctor` names any rule that can never be
@@ -244,7 +244,7 @@ $ warden firewall allow 8000-8999 --from 10.0.0.0/8
 $ warden firewall deny 8080 --before allow-8000-8999
 ```
 
-**Would this get through?** The question a ruleset is actually read to answer,
+Would this get through? The question a ruleset is actually read to answer,
 which is the one thing a list of rules does not show:
 
 ```sh
@@ -255,7 +255,7 @@ denied by the policy  -  nothing matched, and incoming defaults to deny
 ```
 
 It walks the rules in the order they will be applied and stops at the first
-that matches. No syscall, no root, nothing applied — arithmetic over rules
+that matches. No syscall, no root, nothing applied, just arithmetic over rules
 warden already holds, so it answers on a laptop for a ruleset meant for a
 server, and `--all` asks every node in the fleet, which is how the one machine
 that answers differently gets found.
@@ -263,10 +263,10 @@ that answers differently gets found.
 `warden firewall adopt` takes over from ufw or firewalld: it reads their rules,
 shows them, applies them as its own, and turns the other one off only once you
 confirm. Until then it is still enabled, so rolling back returns the machine
-exactly as it was. Anything it cannot translate is named before you decide —
-a rule quietly lost here is a door quietly left open.
+exactly as it was. Anything it cannot translate is named before you decide.
+A rule quietly lost here is a door quietly left open.
 
-It also reads a ruleset **nothing** is managing — an `nft` file somebody wrote
+It also reads a ruleset that nothing is managing: an `nft` file somebody wrote
 and loads at boot, which is the case where the first `warden firewall apply`
 would otherwise flush a working firewall with only the rollback window standing
 in the way. Most of a hand-written ruleset warden has no word for, and it says
@@ -283,8 +283,8 @@ Named in the words they were written in. `--yes` will not adopt a ruleset that
 could not be read whole, and more than half unreadable is refused outright
 unless you pass `--force`.
 
-**And because the registry is in the same program, a rule can belong to a
-service rather than to a number:**
+And because the registry is in the same program, a rule can belong to a
+service rather than to a number:
 
 ```sh
 $ warden firewall open shop-api      # the port the registry handed out
@@ -293,10 +293,10 @@ $ warden firewall dev-mode --for 2   # the whole pool, for the afternoon
 
 Both close themselves: the first when the service's lease lapses, the second
 when its clock runs out. Neither is in the kernel until `warden firewall apply`,
-and `warden firewall pending` says which rules are still only written down. Neither can reach a port warden does not hand out —
+and `warden firewall pending` says which rules are still only written down. Neither can reach a port warden does not hand out:
 `22` and `3389` are outside the pool, and stay there.
 
-**From somewhere else, if that machine says so.** A deploy that has just
+From somewhere else, if that machine says so. A deploy that has just
 registered a service can ask the warden holding it to let the port through:
 
 ```python
@@ -311,7 +311,7 @@ warden firewall list   --on http://build-01:7010
 warden firewall open shop-api --on http://build-01:7010
 ```
 
-**And through the hub, over the whole fleet.** Forty machines is exactly where
+And through the hub, over the whole fleet. Forty machines is exactly where
 tending one firewall at a time stops being something anybody does:
 
 ```sh
@@ -323,13 +323,13 @@ warden firewall confirm --fleet
 ```
 
 Each node applies to itself, takes its own snapshot and arms its own watchdog,
-so a rule that shuts the door shuts it for two minutes rather than for good — a
+so a rule that shuts the door shuts it for two minutes rather than for good, and a
 node that is never confirmed puts itself back without anybody driving there. A
 fleet-wide apply refuses to give that window up: it is the one place warden will
 not let it be left out.
 
-**And not always all of them.** A node says what it is, in its own
-configuration — `tags = ["web", "eu-west"]` — and it travels in the
+And not always all of them. A node says what it is, in its own
+configuration (`tags = ["web", "eu-west"]`) and it travels in the
 announcement it already sends, so the hub knows without anybody keeping a
 second list:
 
@@ -341,12 +341,12 @@ warden ls --all --tag web
 
 Kept on the machine rather than in groups on the hub: two places that know what
 a machine is disagree the first time one is rebuilt. A tag nothing carries is
-refused and told which ones exist — an apply that quietly touched no machines
+refused and told which ones exist, since an apply that quietly touched no machines
 is worse than one that would not run.
 
-Reading the rules is what a token already allows. **Changing** them needs
+Reading the rules is what a token already allows. Changing them needs
 `allow_remote_firewall` set on the machine being asked, and it is off out of
-the box — a warden that will change its own firewall on request, listens beyond
+the box: a warden that will change its own firewall on request, listens beyond
 loopback and asks for no token is a way through the firewall rather than one,
 and `warden doctor` fails on exactly that. Everything asked for this way still
 passes every bound below: the pool, the declared networks, the service's lease.
@@ -368,7 +368,7 @@ ok    events to https://discord.com/... as discord, 12 delivered
 One command instead of four and a guess. It exits non-zero only on `fail`, so a
 warning about an unset token does not make a health check call the machine down.
 
-**And for a fleet, `--all`** — each node examines itself, because half of what
+And for a fleet, `--all`: each node examines itself, because half of what
 this reads (its settings, its firewall, whether it can reach the hub) only
 exists on the machine it is about:
 
@@ -399,7 +399,7 @@ One screen in seven tabs: which ports to hand out, whether other machines may
 reach it, which hub it reports to, where events go, what those events look like
 in chat, whether it holds the firewall, and what it may do to a process.
 `ctrl+t` posts a test event before anything is saved. Questions that nothing has
-earned stay hidden — no token field until it listens beyond loopback, no webhook
+earned stay hidden: no token field until it listens beyond loopback, no webhook
 shape until events go anywhere at all.
 
 | Key | Action |
@@ -413,7 +413,7 @@ shape until events go anywhere at all.
 | `ctrl+s` `ctrl+q` | Save · leave without writing |
 
 It fits an 80 by 24 terminal, which is the size an ssh session usually opens at.
-Without a terminal — a script piping answers in, a job on a build machine — the
+Without a terminal (a script piping answers in, a job on a build machine) the
 same questions come one at a time, and `warden setup --plain` asks for that on
 purpose.
 
@@ -447,7 +447,7 @@ Each warden still hands out its own ports and never waits on the hub. The hub
 adds one view over all of them: `warden ls --all`, `warden pool --all`,
 `warden firewall list --all`, `warden tui --all`, and a node that did not answer
 is named rather than quietly left out. The dashboard has four tabs
-across the top - services, ports, firewall rules and nodes - the same bar the
+across the top (services, ports, firewall rules and nodes), the same bar the
 setup screen has, and `a` and `d` add and take away in whichever one you are in.
 [Cluster](https://github.com/vxnsin/warden/wiki/Cluster) has the tokens, the
 trust rules and what happens when a machine goes quiet.
@@ -494,21 +494,21 @@ The wiki is the long form. This page is the tour.
 
 ## Good to know
 
-- **The registry binds to loopback and has no token by default.** Set
+- The registry binds to loopback and has no token by default. Set
   `WARDEN_TOKEN` before binding it anywhere else, or give out named tokens that
   reach only as far as they should: `tokens = [{ name = "deploy", scope =
   "registry", secret = "..." }]`. `warden history` then says which one asked.
-- **The registry cannot open a port by itself.** A rule that comes from it may only ever touch a port inside the pool, may only reach networks declared in advance, and closes when the service's lease does. `firewall_from_registry` is off until you turn it on, and `allow_remote_firewall` decides separately whether anybody over the API may ask.
-- **`WARDEN_ALLOW_KILL` is off on purpose.** Stopping processes over the API is
+- The registry cannot open a port by itself. A rule that comes from it may only ever touch a port inside the pool, may only reach networks declared in advance, and closes when the service's lease does. `firewall_from_registry` is off until you turn it on, and `allow_remote_firewall` decides separately whether anybody over the API may ask.
+- `WARDEN_ALLOW_KILL` is off on purpose. Stopping processes over the API is
   a much bigger thing to hand out than a port number. `warden kill` on the
   command line acts locally and never asks the API.
-- **macOS will not let an unprivileged process enumerate sockets**, so
+- macOS will not let an unprivileged process enumerate sockets, so
   `warden ports`, the dashboard's ports view, `warden ls --holders` and
   `warden reap` need `sudo` there. Handing out ports does not.
-- **Rebuilding a machine? `warden state export` takes the registrations and the
-  rules with you**, and `warden state import --dry-run` says what would land
+- Rebuilding a machine? `warden state export` takes the registrations and the
+  rules with you, and `warden state import --dry-run` says what would land
   before anything does. The history and the snapshots stay where they happened.
-- **On a Linux server, check that your account lingers.** A systemd user unit
+- On a Linux server, check that your account lingers. A systemd user unit
   stops when your last session ends. `warden service install` looks and says so.
 
 <details>
@@ -548,4 +548,4 @@ on every change.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
